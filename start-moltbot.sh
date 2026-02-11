@@ -212,6 +212,13 @@ if (config.agents?.defaults?.models) {
     config.agents.defaults.models = {};
 }
 
+// Clean up any openai provider with invalid 'api' value from R2 backup
+// (older configs used "openai-chat" which is not a valid api type)
+if (config.models?.providers?.openai?.api && config.models.providers.openai.api !== 'openai-completions') {
+    console.log('Removing openai provider with invalid api type:', config.models.providers.openai.api);
+    delete config.models.providers.openai;
+}
+
 // Base URL override (e.g., for Cloudflare AI Gateway or OpenRouter)
 // Usage: Set AI_GATEWAY_BASE_URL or ANTHROPIC_BASE_URL to your endpoint like:
 //   https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/anthropic
@@ -306,6 +313,11 @@ if (isOpenRouter) {
     config.agents.defaults.model.primary = 'openai/openrouter/pony-alpha';
 } else {
     // Default to Anthropic without custom base URL (uses built-in pi-ai catalog)
+    // Remove any stale openai provider from R2 backup since we're not using it
+    if (config.models?.providers?.openai) {
+        console.log('Removing stale openai provider (not configured in this environment)');
+        delete config.models.providers.openai;
+    }
     config.agents.defaults.model.primary = 'anthropic/claude-opus-4-5';
 }
 
