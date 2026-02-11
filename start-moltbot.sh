@@ -210,22 +210,21 @@ if (process.env.SLACK_BOT_TOKEN && process.env.SLACK_APP_TOKEN) {
 // Usage: Set AI_GATEWAY_BASE_URL or ANTHROPIC_BASE_URL to your endpoint like:
 //   https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/anthropic
 //   https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/openai
-//   https://openrouter.ai/api/v1/openrouter (for OpenRouter with Kimi K2.5)
+//   https://openrouter.ai/api/v1/openrouter (for OpenRouter with Pony Alpha)
 const baseUrl = (process.env.AI_GATEWAY_BASE_URL || process.env.ANTHROPIC_BASE_URL || '').replace(/\/+$/, '');
 const isOpenRouter = baseUrl.includes('openrouter.ai') || baseUrl.endsWith('/openrouter');
 const isOpenAI = baseUrl.endsWith('/openai') && !isOpenRouter;
 
 if (isOpenRouter) {
     // Configure OpenRouter as OpenAI provider (OpenRouter uses OpenAI-compatible API)
-    console.log('Configuring OpenRouter (via OpenAI provider) with Kimi K2.5 models');
+    console.log('Configuring OpenRouter (via OpenAI provider) with Pony Alpha');
     config.models = config.models || {};
     config.models.providers = config.models.providers || {};
     config.models.providers.openai = {
         baseUrl: 'https://openrouter.ai/api/v1',
         api: 'openai-responses',
         models: [
-            { id: 'moonshotai/kimi-k2.5', name: 'Kimi K2.5', contextWindow: 262144 },
-            { id: 'moonshotai/kimi-k2-thinking', name: 'Kimi K2 Thinking', contextWindow: 131072 },
+            { id: 'openrouter/pony-alpha', name: 'Pony Alpha', contextWindow: 200000 },
         ]
     };
     // Include API key in provider config
@@ -236,9 +235,8 @@ if (isOpenRouter) {
     }
     // Add models to the allowlist so they appear in /models
     config.agents.defaults.models = config.agents.defaults.models || {};
-    config.agents.defaults.models['openai/moonshotai/kimi-k2.5'] = { alias: 'Kimi K2.5' };
-    config.agents.defaults.models['openai/moonshotai/kimi-k2-thinking'] = { alias: 'Kimi K2 Thinking' };
-    config.agents.defaults.model.primary = 'openai/moonshotai/kimi-k2.5';
+    config.agents.defaults.models['openai/openrouter/pony-alpha'] = { alias: 'Pony Alpha' };
+    config.agents.defaults.model.primary = 'openai/openrouter/pony-alpha';
 } else if (isOpenAI) {
     // Create custom openai provider config with baseUrl override
     // Omit apiKey so moltbot falls back to OPENAI_API_KEY env var
@@ -285,8 +283,8 @@ if (isOpenRouter) {
     config.agents.defaults.models['anthropic/claude-haiku-4-5-20251001'] = { alias: 'Haiku 4.5' };
     config.agents.defaults.model.primary = 'anthropic/claude-opus-4-5-20251101';
 } else if (process.env.OPENROUTER_API_KEY) {
-    // Default to OpenRouter with Kimi K2.5 if OPENROUTER_API_KEY is set but no base URL
-    console.log('Configuring OpenRouter (via OpenAI provider) with Kimi K2.5 (default)');
+    // Default to OpenRouter with Pony Alpha if OPENROUTER_API_KEY is set but no base URL
+    console.log('Configuring OpenRouter (via OpenAI provider) with Pony Alpha (default)');
     config.models = config.models || {};
     config.models.providers = config.models.providers || {};
     config.models.providers.openai = {
@@ -294,14 +292,12 @@ if (isOpenRouter) {
         api: 'openai-responses',
         apiKey: process.env.OPENROUTER_API_KEY,
         models: [
-            { id: 'moonshotai/kimi-k2.5', name: 'Kimi K2.5', contextWindow: 262144 },
-            { id: 'moonshotai/kimi-k2-thinking', name: 'Kimi K2 Thinking', contextWindow: 131072 },
+            { id: 'openrouter/pony-alpha', name: 'Pony Alpha', contextWindow: 200000 },
         ]
     };
     config.agents.defaults.models = config.agents.defaults.models || {};
-    config.agents.defaults.models['openai/moonshotai/kimi-k2.5'] = { alias: 'Kimi K2.5' };
-    config.agents.defaults.models['openai/moonshotai/kimi-k2-thinking'] = { alias: 'Kimi K2 Thinking' };
-    config.agents.defaults.model.primary = 'openai/moonshotai/kimi-k2.5';
+    config.agents.defaults.models['openai/openrouter/pony-alpha'] = { alias: 'Pony Alpha' };
+    config.agents.defaults.model.primary = 'openai/openrouter/pony-alpha';
 } else {
     // Default to Anthropic without custom base URL (uses built-in pi-ai catalog)
     config.agents.defaults.model.primary = 'anthropic/claude-opus-4-5';
