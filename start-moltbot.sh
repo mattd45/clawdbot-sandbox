@@ -206,6 +206,12 @@ if (process.env.SLACK_BOT_TOKEN && process.env.SLACK_APP_TOKEN) {
     config.channels.slack.enabled = true;
 }
 
+// Clean up stale model allowlist entries from previous configurations
+// (R2 backup may contain old entries from different provider setups)
+if (config.agents?.defaults?.models) {
+    config.agents.defaults.models = {};
+}
+
 // Base URL override (e.g., for Cloudflare AI Gateway or OpenRouter)
 // Usage: Set AI_GATEWAY_BASE_URL or ANTHROPIC_BASE_URL to your endpoint like:
 //   https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/anthropic
@@ -222,7 +228,7 @@ if (isOpenRouter) {
     config.models.providers = config.models.providers || {};
     config.models.providers.openai = {
         baseUrl: 'https://openrouter.ai/api/v1',
-        api: 'openai-responses',
+        api: 'openai-completions',
         models: [
             { id: 'openrouter/pony-alpha', name: 'Pony Alpha', contextWindow: 200000 },
         ]
@@ -245,7 +251,7 @@ if (isOpenRouter) {
     config.models.providers = config.models.providers || {};
     config.models.providers.openai = {
         baseUrl: baseUrl,
-        api: 'openai-responses',
+        api: 'openai-completions',
         models: [
             { id: 'gpt-5.2', name: 'GPT-5.2', contextWindow: 200000 },
             { id: 'gpt-5', name: 'GPT-5', contextWindow: 200000 },
@@ -289,7 +295,7 @@ if (isOpenRouter) {
     config.models.providers = config.models.providers || {};
     config.models.providers.openai = {
         baseUrl: 'https://openrouter.ai/api/v1',
-        api: 'openai-responses',
+        api: 'openai-completions',
         apiKey: process.env.OPENROUTER_API_KEY,
         models: [
             { id: 'openrouter/pony-alpha', name: 'Pony Alpha', contextWindow: 200000 },
